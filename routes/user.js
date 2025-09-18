@@ -1,17 +1,16 @@
 import {Router} from 'express';
-import {getUsers, getUser} from "../controllers/user.js"
-import authorize from "../middlewares/auth.js"
+import {getUsers, getUser, createUser, updateUser, deleteUser} from "../controllers/user.js"
 
 const userRouter = Router();
 
 userRouter.get('/', getUsers);
 
-userRouter.get('/:id', authorize, getUser);
+userRouter.get('/:id', getUser);
 
-userRouter.post('/', (req, res) => res.send({title: 'CREATE new user'}));
+userRouter.post('/', createUser);
 
-userRouter.patch('/:id', (req, res) => res.send({title: 'UPDATE user'}));
+userRouter.patch('/:id', updateUser);
 
-userRouter.delete('/:id', (req, res) => res.send({title: 'DELETE user'}));
+userRouter.delete('/:id', deleteUser);
 
 export default userRouter;

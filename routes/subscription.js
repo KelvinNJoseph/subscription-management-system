@@ -1,20 +1,15 @@
 import {Router} from 'express';
+import { createSubscription, getUserSubscriptions, getSubscriptions, getSubscription,  updateSubscription, cancelSubscription, deleteSubscription, getUpcomingRenewals } from '../controllers/subscription.js';
 
 const subscriptionRouter = Router();
-subscriptionRouter.get("/upcoming-renewals", (req, res) =>
-  res.send({ title: "GET upcoming renewals" })
-);
-subscriptionRouter.get('/', (req, res) => res.send({title: 'GET all subscriptions'}));
-subscriptionRouter.get('/:id', (req, res) => res.send({title: 'GET subscription details'}));
-subscriptionRouter.post('/', (req, res) => res.send({title: 'CREATE new subscription'}));
-subscriptionRouter.patch('/:id', (req, res) => res.send({title: 'UPDATE subscriptions'}));
-subscriptionRouter.delete('/:id', (req, res) => res.send({title: 'DELETE subscriptions'}));
-subscriptionRouter.get("/user/:id", (req, res) =>
-  res.send({ title: "GET all user subscription" })
-);
-subscriptionRouter.patch("/:id/cancel", (req, res) =>
-  res.send({ title: "CANCEL subscription" })
-);
+subscriptionRouter.get("/upcoming-renewals", getUpcomingRenewals);
+subscriptionRouter.get('/', getSubscriptions);
+subscriptionRouter.get('/:id', getSubscription);
+subscriptionRouter.post('/', createSubscription);
+subscriptionRouter.patch('/:id', updateSubscription);
+subscriptionRouter.delete('/:id', deleteSubscription);
+subscriptionRouter.get("/user/:id", getUserSubscriptions);
+subscriptionRouter.patch("/:id/cancel", cancelSubscription);
 
 
 export default subscriptionRouter;

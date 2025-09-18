@@ -1,10 +1,11 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import {PORT} from './config/env.js'
+import {PORT, NODE_ENV} from './config/env.js'
 import userRouter from './routes/user.js';
 import authRouter from './routes/auth.js';
 import subscriptionRouter from './routes/subscription.js';
 import connectDb from './db/connect.js';
+import authorize from "./middlewares/auth.js";
 import errorMiddleware from './middlewares/error.js';
 import arcjetMiddlware from './middlewares/arcjet.js'
  
@@ -13,12 +14,14 @@ const app = express ();
 app.use(express.json());
 app.use(express.urlencoded({extended:false}));
 app.use(cookieParser());
+
+if(NODE_ENV === 'production'){
 app.use(arcjetMiddlware);
+}
 
-
-app.use('/api/v1/auth', authRouter);
-app.use('/api/v1/users', userRouter );
-app.use('/api/v1/subscriptions', subscriptionRouter)
+app.use('/api/v1/auth', authorize, authRouter);
+app.use('/api/v1/users', authorize, userRouter );
+app.use('/api/v1/subscriptions', authorize, subscriptionRouter)
 
 app.use(errorMiddleware);
 

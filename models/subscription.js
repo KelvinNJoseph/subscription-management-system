@@ -16,7 +16,7 @@ const subscriptionSchema = new mongoose.Schema(
     },
     currency: {
       type: String,
-      enum: ["USD", "EUR", "KSH"],
+      enum: ["USD", "EUR", "KES"],
       default: "USD",
     },
     frequency: {
@@ -50,31 +50,33 @@ const subscriptionSchema = new mongoose.Schema(
       type: Date,
       required: true,
       validate: {
-        function(value) {
-          value < new Date(), { message: "Start date must be in the past" };
+        validator: function (value) {
+          return value <= new Date();
         },
+        message: "Start date must be in the past",
       },
     },
     renewalDate: {
       type: Date,
       validate: {
-        function(value) {
-          value > this.startDate, { message: "renewal date must be after start date" };
+        validator: function (value) {
+          return value > this.startDate;
         },
+        message: "Renewal date must be after start date",
       },
     },
     user: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true,
-        index: true
-    }
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
   },
   { timestamps: true }
 );
 
 //Auto-calculate renewal date if missing
-subscriptionSchema.pre('save', function(next){
+subscriptionSchema.pre("save", function (next) {
   if (!this.renewalDate) {
     const renewalPeriods = {
       daily: 1,
@@ -94,7 +96,7 @@ subscriptionSchema.pre('save', function(next){
   }
 
   next();
-})
+});
 
 const Subcription = mongoose.model("Subscription", subscriptionSchema);
 
