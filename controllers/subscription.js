@@ -19,11 +19,9 @@ export const createSubscription = async (req, res, next) =>{
                 retries: 0
             });
             
-            console.log('Workflow trigger response:', JSON.stringify(workflow, null, 2));
-            workflowId = workflow?.id || workflow?.workflowId || workflow?.workflowRunId || null;
+            workflowId = workflow?.id;
         } catch (workflowError) {
             console.error('Workflow trigger failed:', workflowError);
-            workflowId = 'workflow-failed';
         }
         
         res.status(StatusCodes.CREATED).json({
