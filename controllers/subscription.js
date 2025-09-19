@@ -1,12 +1,37 @@
 import { StatusCodes } from "http-status-codes";
 import Subscription from "../models/subscription.js";
-
+import { workflowClient } from "../config/upstash.js";
+import { SERVER_URL } from "../config/env.js";
 export const createSubscription = async (req, res, next) =>{
     try {
         const subscription = await Subscription.create({...req.body, user: req.user._id});
+
+        let workflowId = null;
+        try {
+            const workflow = await workflowClient.trigger({
+                url:   `${SERVER_URL}/api/v1/workflows/subscription/reminder`,
+                body: {
+                    subscriptionId: subscription._id
+                },
+                headers: {
+                    'content-type': 'application/json'
+                },
+                retries: 0
+            });
+            
+            console.log('Workflow trigger response:', JSON.stringify(workflow, null, 2));
+            workflowId = workflow?.id || workflow?.workflowId || workflow?.workflowRunId || null;
+        } catch (workflowError) {
+            console.error('Workflow trigger failed:', workflowError);
+            workflowId = 'workflow-failed';
+        }
+        
         res.status(StatusCodes.CREATED).json({
           success: true,
-          data: subscription,
+          data: {
+            ...subscription.toObject(),
+            workflowId: workflowId || 'workflow-triggered'
+          },
         });
         
     } catch (error) {
@@ -48,7 +73,7 @@ export const getSubscriptions = async(req, res, next) => {
 export const getSubscription = async(req, res, next) =>{
     try {
         const {id} = req.params
-        const subscription = await Subscription.findById({id});
+        const subscription = await Subscription.findById(id);
         if(!subscription){
              return res.status(StatusCodes.NOT_FOUND).json({
                success: false,
@@ -67,7 +92,7 @@ export const getSubscription = async(req, res, next) =>{
 export const updateSubscription = async(req, res, next) => {
     try {
          const { id } = req.params;
-         const subscription = await Subscription.findById({ id });
+         const subscription = await Subscription.findById(id);
          if (!subscription) {
             return res.status(StatusCodes.NOT_FOUND).json({
               success: false,

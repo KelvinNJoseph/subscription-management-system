@@ -8,6 +8,7 @@ import connectDb from './db/connect.js';
 import authorize from "./middlewares/auth.js";
 import errorMiddleware from './middlewares/error.js';
 import arcjetMiddlware from './middlewares/arcjet.js'
+import workflowRouter from './routes/workflow.js';
  
 const app = express ();
 
@@ -19,9 +20,10 @@ if(NODE_ENV === 'production'){
 app.use(arcjetMiddlware);
 }
 
-app.use('/api/v1/auth', authorize, authRouter);
+app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/users', authorize, userRouter );
-app.use('/api/v1/subscriptions', authorize, subscriptionRouter)
+app.use('/api/v1/subscriptions', authorize, subscriptionRouter);
+app.use('/api/v1/workflows', workflowRouter)
 
 app.use(errorMiddleware);
 
